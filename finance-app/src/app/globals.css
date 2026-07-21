@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-ink text-paper;
+  }
+  body {
+    @apply bg-ink text-paper font-body antialiased;
+  }
+  * {
+    @apply border-line;
+  }
+  ::selection {
+    background: rgba(192, 138, 62, 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid #c08a3e;
+    outline-offset: 2px;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0e1116;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #262d38;
+    border-radius: 8px;
+  }
+}
+
+@layer components {
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel {
+    @apply bg-surface border border-surface-border rounded-card shadow-panel;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-card bg-brass px-4 py-2.5 text-sm font-semibold text-ink-900 transition-colors hover:bg-brass-light active:bg-brass-dark disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-card border border-line bg-surface px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-surface-hover disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-card px-3 py-2 text-sm font-medium text-ink50 transition-colors hover:bg-surface-hover hover:text-paper;
+  }
+
+  .input-field {
+    @apply w-full rounded-card border border-line bg-ink-700 px-3.5 py-2.5 text-sm text-paper placeholder:text-ink50 focus:border-brass focus:outline-none transition-colors;
+  }
+
+  .label-caption {
+    @apply text-[11px] font-medium uppercase tracking-[0.12em] text-ink50;
+  }
+
+  .blueprint-bg {
+    background-color: #0e1116;
+    background-image:
+      linear-gradient(rgba(192, 138, 62, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192, 138, 62, 0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}

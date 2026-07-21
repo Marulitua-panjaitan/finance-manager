@@ -1,0 +1,187 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import TopBar from "@/components/TopBar";
+import { useAppData } from "@/lib/data-provider";
+import { createClient } from "@/lib/supabase/client";
+import Modal from "@/components/Modal";
+import { cn } from "@/lib/utils";
+import { Plus, Trash2, LogOut, Download } from "lucide-react";
+import type { CategoryKind } from "@/types";
+
+const CURRENCIES = ["IDR", "USD", "SGD", "MYR", "EUR"];
+const COLORS = ["#C08A3E", "#4E9A6B", "#B5533C", "#6C8EBF", "#8E6CBF"];
+
+export default function SettingsPage() {
+  const { profile, categories, refreshAll } = useAppData();
+  const supabase = createClient();
+  const router = useRouter();
+
+  const [fullName, setFullName] = useState(profile?.full_name || "");
+  const [currency, setCurrency] = useState(profile?.currency || "IDR");
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const [open, setOpen] = useState(false);
+  const [catForm, setCatForm] = useState({ name: "", kind: "expense" as CategoryKind, color: COLORS[0] });
+  const [savingCat, setSavingCat] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    const { data: userData } = await supabase.auth.getUser();
+    await supabase.from("profiles").upsert({ id: userData.user?.id, full_name: fullName, currency });
+    setSavingProfile(false);
+    refreshAll();
+  }
+
+  async function handleAddCategory(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingCat(true);
+    const { data: userData } = await supabase.auth.getUser();
+    await supabase.from("categories").insert({ ...catForm, user_id: userData.user?.id });
+    setSavingCat(false);
+    setOpen(false);
+    setCatForm({ name: "", kind: "expense", color: COLORS[0] });
+    refreshAll();
+  }
+
+  async function handleDeleteCategory(id: string) {
+    if (!confirm("Hapus kategori ini? Transaksi terkait akan menjadi tanpa kategori.")) return;
+    await supabase.from("categories").delete().eq("id", id);
+    refreshAll();
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
+
+  return (
+    <div>
+      <TopBar title="Pengaturan" subtitle="Profil, mata uang, dan kategori" />
+      <div className="space-y-5 p-4 sm:p-6 lg:p-8">
+        <div className="panel p-5 sm:p-6">
+          <p className="label-caption mb-4">Profil</p>
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <div>
+              <label className="label-caption mb-1.5 block">Nama lengkap</label>
+              <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="input-field" />
+            </div>
+            <div>
+              <label className="label-caption mb-1.5 block">Mata uang</label>
+              <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="input-field">
+                {CURRENCIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" disabled={savingProfile} className="btn-primary">
+              {savingProfile ? "Menyimpan..." : "Simpan profil"}
+            </button>
+          </form>
+        </div>
+
+        <div className="panel p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <p className="label-caption">Kategori</p>
+            <button onClick={() => setOpen(true)} className="btn-secondary !py-1.5 !px-3 text-xs">
+              <Plus className="h-3.5 w-3.5" /> Tambah
+            </button>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {categories.map((c) => (
+              <div key={c.id} className="flex items-center justify-between rounded-card border border-line px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
+                  <span className="text-sm text-paper">{c.name}</span>
+                  <span className="label-caption">{c.kind === "income" ? "Pemasukan" : "Pengeluaran"}</span>
+                </div>
+                <button onClick={() => handleDeleteCategory(c.id)} className="btn-ghost !p-1 hover:!text-signal-red">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel p-5 sm:p-6">
+          <p className="label-caption mb-2">Aplikasi</p>
+          <p className="mb-4 text-sm text-ink50">
+            Pasang DuitGue di layar utama perangkat Anda untuk akses cepat dan pengalaman seperti aplikasi native.
+          </p>
+          <button
+            onClick={async () => {
+              if (installPromptEvent) {
+                installPromptEvent.prompt();
+              } else {
+                alert("Gunakan menu 'Tambahkan ke Layar Utama' pada browser Anda untuk memasang aplikasi ini.");
+              }
+            }}
+            className="btn-secondary"
+          >
+            <Download className="h-4 w-4" /> Pasang aplikasi
+          </button>
+        </div>
+
+        <button onClick={handleLogout} className="btn-ghost text-signal-red">
+          <LogOut className="h-4 w-4" /> Keluar dari akun
+        </button>
+      </div>
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Tambah kategori">
+        <form onSubmit={handleAddCategory} className="space-y-4">
+          <div>
+            <label className="label-caption mb-1.5 block">Nama kategori</label>
+            <input
+              required
+              value={catForm.name}
+              onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+              className="input-field"
+              placeholder="cth. Pendidikan"
+            />
+          </div>
+          <div>
+            <label className="label-caption mb-1.5 block">Jenis</label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["expense", "income"] as CategoryKind[]).map((k) => (
+                <button
+                  type="button"
+                  key={k}
+                  onClick={() => setCatForm({ ...catForm, kind: k })}
+                  className={cn(
+                    "rounded-card border px-3 py-2 text-sm",
+                    catForm.kind === k ? "border-brass bg-brass/10 text-brass" : "border-line text-ink50"
+                  )}
+                >
+                  {k === "income" ? "Pemasukan" : "Pengeluaran"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="label-caption mb-2 block">Warna</label>
+            <div className="flex gap-2">
+              {COLORS.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  onClick={() => setCatForm({ ...catForm, color: c })}
+                  className={cn("h-7 w-7 rounded-full border-2", catForm.color === c ? "border-paper" : "border-transparent")}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+          </div>
+          <button type="submit" disabled={savingCat} className="btn-primary w-full">
+            {savingCat ? "Menyimpan..." : "Tambah kategori"}
+          </button>
+        </form>
+      </Modal>
+    </div>
+  );
+}
