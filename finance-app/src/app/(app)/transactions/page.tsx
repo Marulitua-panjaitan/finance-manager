@@ -161,7 +161,7 @@ export default function TransactionsPage() {
                           {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}
                           {formatCurrency(tx.amount, currency)}
                         </p>
-                        <div className="hidden gap-1 group-hover:flex">
+                        <div className="flex gap-1 lg:hidden lg:group-hover:flex">
                           <button onClick={() => openEdit(tx)} className="btn-ghost !p-1.5">
                             <Pencil className="h-3.5 w-3.5" />
                           </button>

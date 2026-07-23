@@ -144,7 +144,7 @@ export default function BudgetPage() {
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category?.color }} />
                     <p className="text-sm font-medium text-paper">{category?.name}</p>
                   </div>
-                  <div className="hidden gap-1 group-hover:flex">
+                  <div className="flex gap-1 lg:hidden lg:group-hover:flex">
                     <button onClick={() => openEdit(budget)} className="btn-ghost !p-1.5">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
