@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { WifiOff, RotateCw } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -12,9 +13,7 @@ export default function OfflinePage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-card border border-line bg-surface">
-              <span className="font-display text-lg text-brass">D</span>
-            </div>
+            <Logo size={40} />
             <div>
               <p className="font-display text-lg leading-none text-paper">DuitGue</p>
               <p className="label-caption">Personal Finance</p>

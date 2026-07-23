@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import TopBar from "@/components/TopBar";
 import { useLanguage } from "@/lib/i18n";
 import { Heart, Wallet, PiggyBank, Target, BarChart3, FileDown, Smartphone } from "lucide-react";
@@ -23,9 +24,7 @@ export default function AboutContent() {
       <TopBar title={t("nav.about")} />
       <div className="space-y-5 p-4 sm:p-6 lg:p-8">
         <div className="panel p-6 sm:p-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-card border border-line bg-surface">
-            <span className="font-display text-2xl text-brass">D</span>
-          </div>
+          <Logo size={56} className="mx-auto" />
           <h1 className="mt-4 font-display text-2xl text-paper">{t("about.title")}</h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink50">{t("about.tagline")}</p>
         </div>

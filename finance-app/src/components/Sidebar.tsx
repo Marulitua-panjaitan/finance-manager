@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/nav";
@@ -26,9 +27,7 @@ export default function Sidebar() {
   return (
     <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-line lg:bg-surface/40 lg:fixed lg:inset-y-0">
       <div className="flex h-16 items-center gap-3 border-b border-line px-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-card border border-line bg-surface">
-          <span className="font-display text-base text-brass">D</span>
-        </div>
+        <Logo size={36} />
         <div>
           <p className="font-display text-base leading-none text-paper">DuitGue</p>
           <p className="label-caption mt-0.5">{t("sidebar.tagline")}</p>
