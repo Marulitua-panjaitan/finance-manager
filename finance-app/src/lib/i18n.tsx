@@ -196,6 +196,10 @@ const dict = {
     "settings.categoryNamePlaceholder": "cth. Pendidikan",
     "settings.kind": "Jenis",
     "settings.deleteCategoryConfirm": "Hapus kategori ini? Transaksi terkait akan menjadi tanpa kategori.",
+    "settings.noCategoriesTitle": "Belum ada kategori",
+    "settings.noCategoriesDesc": "Akun Anda belum punya kategori. Muat set kategori bawaan (Gaji, Makan & Minum, Transportasi, dll) atau tambah manual di atas.",
+    "settings.loadDefaults": "Muat kategori bawaan",
+    "settings.loadingDefaults": "Memuat...",
 
     "about.title": "Tentang DuitGue",
     "about.tagline": "Aplikasi manajemen keuangan pribadi — gratis, sederhana, punya kamu sepenuhnya.",
@@ -414,6 +418,10 @@ const dict = {
     "settings.categoryNamePlaceholder": "e.g. Education",
     "settings.kind": "Type",
     "settings.deleteCategoryConfirm": "Delete this category? Related transactions will become uncategorized.",
+    "settings.noCategoriesTitle": "No categories yet",
+    "settings.noCategoriesDesc": "Your account has no categories yet. Load the default set (Salary, Food & Drink, Transport, etc.) or add one manually above.",
+    "settings.loadDefaults": "Load default categories",
+    "settings.loadingDefaults": "Loading...",
 
     "about.title": "About DuitGue",
     "about.tagline": "A personal finance app — free, simple, and entirely yours.",

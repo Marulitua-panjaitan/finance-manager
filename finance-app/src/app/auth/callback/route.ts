@@ -32,6 +32,16 @@ export async function GET(request: Request) {
 
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      const { data: userData } = await supabase.auth.getUser();
+      if (userData.user) {
+        const { count } = await supabase
+          .from("categories")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userData.user.id);
+        if (!count) {
+          await supabase.rpc("seed_default_categories", { p_user_id: userData.user.id });
+        }
+      }
       return NextResponse.redirect(`${origin}${next}`);
     }
   }

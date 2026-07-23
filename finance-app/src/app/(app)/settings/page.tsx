@@ -29,6 +29,7 @@ export default function SettingsPage() {
   const [open, setOpen] = useState(false);
   const [catForm, setCatForm] = useState({ name: "", kind: "expense" as CategoryKind, color: COLORS[0] });
   const [savingCat, setSavingCat] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -53,6 +54,16 @@ export default function SettingsPage() {
   async function handleDeleteCategory(id: string) {
     if (!confirm(t("settings.deleteCategoryConfirm"))) return;
     await supabase.from("categories").delete().eq("id", id);
+    refreshAll();
+  }
+
+  async function handleLoadDefaults() {
+    setSeeding(true);
+    const { data: userData } = await supabase.auth.getUser();
+    if (userData.user) {
+      await supabase.rpc("seed_default_categories", { p_user_id: userData.user.id });
+    }
+    setSeeding(false);
     refreshAll();
   }
 
@@ -118,6 +129,16 @@ export default function SettingsPage() {
               </div>
             ))}
           </div>
+
+          {categories.length === 0 && (
+            <div className="mt-2 rounded-card border border-dashed border-line p-4 text-center">
+              <p className="text-sm text-paper">{t("settings.noCategoriesTitle")}</p>
+              <p className="mx-auto mt-1 max-w-sm text-xs text-ink50">{t("settings.noCategoriesDesc")}</p>
+              <button onClick={handleLoadDefaults} disabled={seeding} className="btn-primary mt-3">
+                {seeding ? t("settings.loadingDefaults") : t("settings.loadDefaults")}
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="panel p-5 sm:p-6">
