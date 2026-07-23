@@ -6,15 +6,18 @@ import { useAppData } from "@/lib/data-provider";
 import { createClient } from "@/lib/supabase/client";
 import Modal from "@/components/Modal";
 import { EmptyState, ProgressBar } from "@/components/ui";
-import { formatCurrency, formatDate, percentage, daysBetween, cn } from "@/lib/utils";
+import { formatCurrency, formatDate, percentage, daysBetween, cn, localeFor } from "@/lib/utils";
 import { Plus, PlusCircle, Pencil, Archive, Target as TargetIcon } from "lucide-react";
 import type { SavingsGoal } from "@/types";
+import { useLanguage } from "@/lib/i18n";
 
 const COLORS = ["#4E9A6B", "#C08A3E", "#6C8EBF", "#8E6CBF", "#BF6C9E"];
 
 export default function GoalsPage() {
   const { goals, profile, refreshAll } = useAppData();
   const supabase = createClient();
+  const { t, lang } = useLanguage();
+  const locale = localeFor(lang);
   const currency = profile?.currency || "IDR";
 
   const [open, setOpen] = useState(false);
@@ -60,7 +63,7 @@ export default function GoalsPage() {
   }
 
   async function handleArchive(g: SavingsGoal) {
-    if (!confirm(`Arsipkan target "${g.name}"?`)) return;
+    if (!confirm(t("goals.archiveConfirm"))) return;
     await supabase.from("savings_goals").update({ is_archived: true }).eq("id", g.id);
     refreshAll();
   }
@@ -84,21 +87,21 @@ export default function GoalsPage() {
 
   return (
     <div>
-      <TopBar title="Target Tabungan" subtitle="Rencanakan dan pantau tujuan finansial Anda" />
+      <TopBar title={t("goals.title")} subtitle={t("goals.subtitle")} />
       <div className="p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex justify-end">
           <button onClick={openCreate} className="btn-primary">
-            <Plus className="h-4 w-4" /> Buat target
+            <Plus className="h-4 w-4" /> {t("goals.create")}
           </button>
         </div>
 
         {goals.length === 0 ? (
           <EmptyState
-            title="Belum ada target tabungan"
-            description="Buat target seperti dana darurat, liburan, atau DP rumah — lalu pantau progresnya di sini."
+            title={t("goals.emptyTitle")}
+            description={t("goals.emptyDesc")}
             action={
               <button onClick={openCreate} className="btn-primary">
-                <Plus className="h-4 w-4" /> Buat target pertama
+                <Plus className="h-4 w-4" /> {t("goals.createFirst")}
               </button>
             }
           />
@@ -122,7 +125,7 @@ export default function GoalsPage() {
                         <p className="text-sm font-medium text-paper">{g.name}</p>
                         {g.target_date && (
                           <p className="label-caption">
-                            {reached ? "Tercapai" : daysLeft && daysLeft > 0 ? `${daysLeft} hari lagi` : "Lewat tenggat"}
+                            {reached ? t("goals.reached") : daysLeft && daysLeft > 0 ? `${daysLeft} ${t("goals.daysLeft")}` : t("goals.pastDue")}
                           </p>
                         )}
                       </div>
@@ -139,13 +142,13 @@ export default function GoalsPage() {
 
                   <div className="mb-2 flex items-baseline justify-between">
                     <span className="tabular text-xl font-semibold text-paper">{formatCurrency(g.current_amount, currency)}</span>
-                    <span className="tabular text-xs text-ink50">dari {formatCurrency(g.target_amount, currency)}</span>
+                    <span className="tabular text-xs text-ink50">/ {formatCurrency(g.target_amount, currency)}</span>
                   </div>
                   <ProgressBar percent={pct} tone={reached ? "green" : "brass"} />
-                  <p className="tabular mt-1.5 text-xs text-ink50">{pct}% tercapai</p>
+                  <p className="tabular mt-1.5 text-xs text-ink50">{pct}% {t("goals.progressOf")}</p>
 
                   {g.target_date && (
-                    <p className="mt-2 text-xs text-ink50">Target: {formatDate(g.target_date)}</p>
+                    <p className="mt-2 text-xs text-ink50">{t("goals.target")}: {formatDate(g.target_date, {}, locale)}</p>
                   )}
 
                   <button
@@ -155,7 +158,7 @@ export default function GoalsPage() {
                     }}
                     className="btn-secondary mt-4 w-full"
                   >
-                    <PlusCircle className="h-4 w-4" /> Tambah tabungan
+                    <PlusCircle className="h-4 w-4" /> {t("goals.addSavings")}
                   </button>
                 </div>
               );
@@ -164,20 +167,20 @@ export default function GoalsPage() {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Ubah target" : "Buat target tabungan"}>
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? t("goals.edit") : t("goals.createModal")}>
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="label-caption mb-1.5 block">Nama target</label>
+            <label className="label-caption mb-1.5 block">{t("goals.name")}</label>
             <input
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className="input-field"
-              placeholder="cth. Dana Darurat, Liburan ke Bali"
+              placeholder={t("goals.namePlaceholder")}
             />
           </div>
           <div>
-            <label className="label-caption mb-1.5 block">Jumlah target</label>
+            <label className="label-caption mb-1.5 block">{t("goals.targetAmount")}</label>
             <input
               type="number"
               required
@@ -189,7 +192,7 @@ export default function GoalsPage() {
             />
           </div>
           <div>
-            <label className="label-caption mb-1.5 block">Tenggat waktu (opsional)</label>
+            <label className="label-caption mb-1.5 block">{t("goals.targetDate")}</label>
             <input
               type="date"
               value={form.target_date}
@@ -198,7 +201,7 @@ export default function GoalsPage() {
             />
           </div>
           <div>
-            <label className="label-caption mb-2 block">Warna</label>
+            <label className="label-caption mb-2 block">{t("common.color")}</label>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button
@@ -212,15 +215,15 @@ export default function GoalsPage() {
             </div>
           </div>
           <button type="submit" disabled={saving} className="btn-primary w-full">
-            {saving ? "Menyimpan..." : editing ? "Simpan perubahan" : "Buat target"}
+            {saving ? t("common.saving") : editing ? t("common.save") : t("goals.create")}
           </button>
         </form>
       </Modal>
 
-      <Modal open={!!contribFor} onClose={() => setContribFor(null)} title={`Tambah tabungan — ${contribFor?.name || ""}`}>
+      <Modal open={!!contribFor} onClose={() => setContribFor(null)} title={`${t("goals.contributeTitle")} — ${contribFor?.name || ""}`}>
         <form onSubmit={handleContribute} className="space-y-4">
           <div>
-            <label className="label-caption mb-1.5 block">Jumlah</label>
+            <label className="label-caption mb-1.5 block">{t("common.amount")}</label>
             <input
               type="number"
               required
@@ -233,7 +236,7 @@ export default function GoalsPage() {
             />
           </div>
           <button type="submit" disabled={contribSaving} className="btn-primary w-full">
-            {contribSaving ? "Menyimpan..." : "Tambahkan"}
+            {contribSaving ? t("common.saving") : t("common.add")}
           </button>
         </form>
       </Modal>

@@ -7,12 +7,15 @@ import { StatCard, ProgressBar, EmptyState } from "@/components/ui";
 import BalanceGauge from "@/components/BalanceGauge";
 import CategoryDoughnut from "@/components/charts/CategoryDoughnut";
 import TrendChart from "@/components/charts/TrendChart";
-import { formatCurrency, formatDate, monthKey, monthLabel, percentage } from "@/lib/utils";
+import { formatCurrency, formatDate, monthKey, monthLabel, percentage, localeFor } from "@/lib/utils";
 import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
 import Link from "next/link";
+import { useLanguage } from "@/lib/i18n";
 
 export default function DashboardPage() {
   const { loading, profile, accounts, categories, transactions, budgets, goals, accountBalance } = useAppData();
+  const { t, lang } = useLanguage();
+  const locale = localeFor(lang);
   const currency = profile?.currency || "IDR";
   const thisMonth = monthKey();
 
@@ -45,7 +48,7 @@ export default function DashboardPage() {
     return Array.from(map.entries())
       .map(([catId, value]) => {
         const cat = categories.find((c) => c.id === catId);
-        return { label: cat?.name || "Lainnya", value, color: cat?.color || "#C08A3E" };
+        return { label: cat?.name || "—", value, color: cat?.color || "#C08A3E" };
       })
       .sort((a, b) => b.value - a.value);
   }, [monthTx, categories]);
@@ -55,19 +58,19 @@ export default function DashboardPage() {
     const now = new Date();
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: d.toLocaleDateString("id-ID", { month: "short" }) });
+      months.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: d.toLocaleDateString(locale, { month: "short" }) });
     }
     const income = months.map((m) => transactions.filter((t) => t.type === "income" && t.occurred_at.slice(0, 7) === m.key).reduce((s, t) => s + Number(t.amount), 0));
     const expense = months.map((m) => transactions.filter((t) => t.type === "expense" && t.occurred_at.slice(0, 7) === m.key).reduce((s, t) => s + Number(t.amount), 0));
     return { labels: months.map((m) => m.label), income, expense };
-  }, [transactions]);
+  }, [transactions, locale]);
 
   const recentTx = transactions.slice(0, 6);
 
   if (loading) {
     return (
       <div>
-        <TopBar title="Ringkasan" subtitle={monthLabel(thisMonth)} />
+        <TopBar title={t("dashboard.title")} subtitle={monthLabel(thisMonth, locale)} />
         <div className="grid gap-4 p-4 sm:p-6 lg:p-8">
           <div className="panel h-32 animate-pulse" />
           <div className="panel h-64 animate-pulse" />
@@ -79,14 +82,14 @@ export default function DashboardPage() {
   if (accounts.length === 0) {
     return (
       <div>
-        <TopBar title="Ringkasan" subtitle={monthLabel(thisMonth)} />
+        <TopBar title={t("dashboard.title")} subtitle={monthLabel(thisMonth, locale)} />
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
-            title="Belum ada akun"
-            description="Tambahkan akun pertama Anda (bank, tunai, atau e-wallet) untuk mulai mencatat transaksi."
+            title={t("dashboard.noAccountsTitle")}
+            description={t("dashboard.noAccountsDesc")}
             action={
               <Link href="/accounts" className="btn-primary">
-                Tambah akun
+                {t("dashboard.addAccount")}
               </Link>
             }
           />
@@ -97,43 +100,43 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <TopBar title="Ringkasan" subtitle={monthLabel(thisMonth)} />
+      <TopBar title={t("dashboard.title")} subtitle={monthLabel(thisMonth, locale)} />
       <div className="space-y-5 p-4 sm:p-6 lg:p-8">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard label="Total saldo" value={formatCurrency(totalBalance, currency)} icon={Wallet} />
-          <StatCard label="Pemasukan bulan ini" value={formatCurrency(incomeThisMonth, currency)} icon={TrendingUp} tone="green" />
-          <StatCard label="Pengeluaran bulan ini" value={formatCurrency(expenseThisMonth, currency)} icon={TrendingDown} tone="red" />
-          <StatCard label="Tingkat menabung" value={`${savingsRate}%`} icon={PiggyBank} tone={savingsRate >= 0 ? "brass" : "red"} />
+          <StatCard label={t("dashboard.totalBalance")} value={formatCurrency(totalBalance, currency)} icon={Wallet} />
+          <StatCard label={t("dashboard.incomeThisMonth")} value={formatCurrency(incomeThisMonth, currency)} icon={TrendingUp} tone="green" />
+          <StatCard label={t("dashboard.expenseThisMonth")} value={formatCurrency(expenseThisMonth, currency)} icon={TrendingDown} tone="red" />
+          <StatCard label={t("dashboard.savingsRate")} value={`${savingsRate}%`} icon={PiggyBank} tone={savingsRate >= 0 ? "brass" : "red"} />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="panel flex flex-col items-center justify-center p-6">
-            <p className="label-caption mb-2 self-start">Kesehatan budget bulan ini</p>
+            <p className="label-caption mb-2 self-start">{t("dashboard.budgetHealth")}</p>
             {totalBudget > 0 ? (
               <BalanceGauge
                 percent={budgetUsedPercent}
-                label={`${formatCurrency(expenseThisMonth, currency)} dari ${formatCurrency(totalBudget, currency)}`}
+                label={`${formatCurrency(expenseThisMonth, currency)} / ${formatCurrency(totalBudget, currency)}`}
                 valueLabel={`${budgetUsedPercent}%`}
                 tone={budgetTone}
               />
             ) : (
               <div className="flex h-40 flex-col items-center justify-center gap-2 text-center">
-                <p className="text-sm text-ink50">Anda belum mengatur budget bulan ini.</p>
+                <p className="text-sm text-ink50">{t("dashboard.noBudget")}</p>
                 <Link href="/budget" className="text-sm text-brass hover:text-brass-light">
-                  Atur budget →
+                  {t("dashboard.setBudget")}
                 </Link>
               </div>
             )}
           </div>
 
           <div className="panel p-5 sm:p-6 lg:col-span-2">
-            <p className="label-caption mb-4">Pengeluaran per kategori</p>
+            <p className="label-caption mb-4">{t("dashboard.spendingByCategory")}</p>
             <CategoryDoughnut data={categoryBreakdown} currency={currency} />
           </div>
         </div>
 
         <div className="panel p-5 sm:p-6">
-          <p className="label-caption mb-4">Tren 6 bulan terakhir</p>
+          <p className="label-caption mb-4">{t("dashboard.trend")}</p>
           <div className="h-64">
             <TrendChart labels={trend.labels} income={trend.income} expense={trend.expense} currency={currency} />
           </div>
@@ -142,33 +145,33 @@ export default function DashboardPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="panel p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <p className="label-caption">Transaksi terbaru</p>
+              <p className="label-caption">{t("dashboard.recentTransactions")}</p>
               <Link href="/transactions" className="text-xs text-brass hover:text-brass-light">
-                Lihat semua
+                {t("common.viewAll")}
               </Link>
             </div>
             {recentTx.length === 0 ? (
-              <p className="text-sm text-ink50">Belum ada transaksi.</p>
+              <p className="text-sm text-ink50">{t("dashboard.noTransactions")}</p>
             ) : (
               <ul className="divide-y divide-line">
-                {recentTx.map((t) => {
-                  const cat = categories.find((c) => c.id === t.category_id);
-                  const account = accounts.find((a) => a.id === t.account_id);
+                {recentTx.map((tx) => {
+                  const cat = categories.find((c) => c.id === tx.category_id);
+                  const account = accounts.find((a) => a.id === tx.account_id);
                   return (
-                    <li key={t.id} className="flex items-center justify-between py-2.5">
+                    <li key={tx.id} className="flex items-center justify-between py-2.5">
                       <div className="min-w-0">
-                        <p className="truncate text-sm text-paper">{cat?.name || t.note || "Transaksi"}</p>
+                        <p className="truncate text-sm text-paper">{cat?.name || tx.note || "—"}</p>
                         <p className="text-xs text-ink50">
-                          {account?.name} · {formatDate(t.occurred_at)}
+                          {account?.name} · {formatDate(tx.occurred_at, {}, locale)}
                         </p>
                       </div>
                       <p
                         className={`tabular text-sm font-semibold ${
-                          t.type === "income" ? "text-signal-green" : t.type === "expense" ? "text-signal-red" : "text-paper"
+                          tx.type === "income" ? "text-signal-green" : tx.type === "expense" ? "text-signal-red" : "text-paper"
                         }`}
                       >
-                        {t.type === "income" ? "+" : t.type === "expense" ? "-" : ""}
-                        {formatCurrency(t.amount, currency)}
+                        {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}
+                        {formatCurrency(tx.amount, currency)}
                       </p>
                     </li>
                   );
@@ -179,13 +182,13 @@ export default function DashboardPage() {
 
           <div className="panel p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <p className="label-caption">Target tabungan</p>
+              <p className="label-caption">{t("dashboard.savingsGoals")}</p>
               <Link href="/goals" className="text-xs text-brass hover:text-brass-light">
-                Kelola
+                {t("common.manage")}
               </Link>
             </div>
             {goals.length === 0 ? (
-              <p className="text-sm text-ink50">Belum ada target tabungan.</p>
+              <p className="text-sm text-ink50">{t("dashboard.noGoals")}</p>
             ) : (
               <ul className="space-y-4">
                 {goals.slice(0, 4).map((g) => {

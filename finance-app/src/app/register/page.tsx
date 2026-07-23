@@ -5,10 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { UserPlus, Loader2, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function RegisterPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useLanguage();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +25,7 @@ export default function RegisterPage() {
     setError(null);
 
     if (password.length < 6) {
-      setError("Kata sandi minimal 6 karakter.");
+      setError(t("auth.register.passwordTooShort"));
       return;
     }
 
@@ -29,7 +33,10 @@ export default function RegisterPage() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } },
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
     });
     setLoading(false);
 
@@ -52,12 +59,12 @@ export default function RegisterPage() {
       <main className="blueprint-bg min-h-screen flex items-center justify-center px-6 py-12">
         <div className="panel w-full max-w-sm p-7 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-signal-green" />
-          <h1 className="mt-4 font-display text-xl text-paper">Cek email Anda</h1>
+          <h1 className="mt-4 font-display text-xl text-paper">{t("auth.register.checkEmailTitle")}</h1>
           <p className="mt-2 text-sm text-ink50">
-            Kami mengirim tautan konfirmasi ke <span className="text-paper">{email}</span>. Klik tautan itu untuk mengaktifkan akun.
+            {t("auth.register.checkEmailDesc")} <span className="text-paper">{email}</span>
           </p>
           <Link href="/login" className="btn-secondary mt-6 w-full">
-            Kembali ke halaman masuk
+            {t("auth.register.backToLogin")}
           </Link>
         </div>
       </main>
@@ -67,34 +74,37 @@ export default function RegisterPage() {
   return (
     <main className="blueprint-bg min-h-screen flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-card border border-line bg-surface">
-            <span className="font-display text-lg text-brass">D</span>
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-card border border-line bg-surface">
+              <span className="font-display text-lg text-brass">D</span>
+            </div>
+            <div>
+              <p className="font-display text-lg leading-none text-paper">DuitGue</p>
+              <p className="label-caption">Personal Finance</p>
+            </div>
           </div>
-          <div>
-            <p className="font-display text-lg leading-none text-paper">DuitGue</p>
-            <p className="label-caption">Personal Finance</p>
-          </div>
+          <LanguageToggle />
         </div>
 
         <div className="panel p-6 sm:p-7">
-          <h1 className="font-display text-2xl text-paper">Buat akun baru</h1>
-          <p className="mt-1 text-sm text-ink50">Mulai kelola keuangan Anda dalam hitungan menit.</p>
+          <h1 className="font-display text-2xl text-paper">{t("auth.register.title")}</h1>
+          <p className="mt-1 text-sm text-ink50">{t("auth.register.subtitle")}</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="label-caption mb-1.5 block">Nama lengkap</label>
+              <label className="label-caption mb-1.5 block">{t("auth.register.fullName")}</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className="input-field"
-                placeholder="Nama Anda"
+                placeholder={t("auth.register.fullNamePlaceholder")}
               />
             </div>
             <div>
-              <label className="label-caption mb-1.5 block">Email</label>
+              <label className="label-caption mb-1.5 block">{t("auth.login.email")}</label>
               <input
                 type="email"
                 required
@@ -106,15 +116,13 @@ export default function RegisterPage() {
               />
             </div>
             <div>
-              <label className="label-caption mb-1.5 block">Kata sandi</label>
-              <input
-                type="password"
+              <label className="label-caption mb-1.5 block">{t("auth.login.password")}</label>
+              <PasswordInput
                 required
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="input-field"
-                placeholder="Minimal 6 karakter"
+                placeholder={t("auth.register.passwordHint")}
               />
             </div>
 
@@ -126,14 +134,14 @@ export default function RegisterPage() {
 
             <button type="submit" disabled={loading} className="btn-primary w-full">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-              {loading ? "Memproses..." : "Buat akun"}
+              {loading ? t("auth.register.creating") : t("auth.register.create")}
             </button>
           </form>
 
           <p className="mt-4 text-center text-sm text-ink50">
-            Sudah punya akun?{" "}
+            {t("auth.register.haveAccount")}{" "}
             <Link href="/login" className="text-brass hover:text-brass-light transition-colors">
-              Masuk
+              {t("auth.register.signIn")}
             </Link>
           </p>
         </div>

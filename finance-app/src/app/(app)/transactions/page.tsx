@@ -6,13 +6,16 @@ import { useAppData } from "@/lib/data-provider";
 import { createClient } from "@/lib/supabase/client";
 import Modal from "@/components/Modal";
 import { EmptyState } from "@/components/ui";
-import { formatCurrency, formatDate, cn } from "@/lib/utils";
+import { formatCurrency, formatDate, cn, localeFor } from "@/lib/utils";
 import { Plus, Trash2, Pencil, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight } from "lucide-react";
 import type { Transaction, TransactionType } from "@/types";
+import { useLanguage } from "@/lib/i18n";
 
 export default function TransactionsPage() {
   const { transactions, accounts, categories, profile, refreshAll } = useAppData();
   const supabase = createClient();
+  const { t, lang } = useLanguage();
+  const locale = localeFor(lang);
   const currency = profile?.currency || "IDR";
 
   const [filterAccount, setFilterAccount] = useState("all");
@@ -56,16 +59,16 @@ export default function TransactionsPage() {
     setOpen(true);
   }
 
-  function openEdit(t: Transaction) {
-    setEditing(t);
+  function openEdit(tx: Transaction) {
+    setEditing(tx);
     setForm({
-      type: t.type,
-      account_id: t.account_id,
-      category_id: t.category_id || "",
-      amount: String(t.amount),
-      note: t.note || "",
-      occurred_at: t.occurred_at,
-      transfer_account_id: t.transfer_account_id || "",
+      type: tx.type,
+      account_id: tx.account_id,
+      category_id: tx.category_id || "",
+      amount: String(tx.amount),
+      note: tx.note || "",
+      occurred_at: tx.occurred_at,
+      transfer_account_id: tx.transfer_account_id || "",
     });
     setOpen(true);
   }
@@ -94,9 +97,9 @@ export default function TransactionsPage() {
     refreshAll();
   }
 
-  async function handleDelete(t: Transaction) {
-    if (!confirm("Hapus transaksi ini?")) return;
-    await supabase.from("transactions").delete().eq("id", t.id);
+  async function handleDelete(tx: Transaction) {
+    if (!confirm(t("tx.deleteConfirm"))) return;
+    await supabase.from("transactions").delete().eq("id", tx.id);
     refreshAll();
   }
 
@@ -104,11 +107,11 @@ export default function TransactionsPage() {
 
   return (
     <div>
-      <TopBar title="Transaksi" subtitle="Semua pemasukan, pengeluaran, dan transfer" />
+      <TopBar title={t("tx.title")} subtitle={t("tx.subtitle")} />
       <div className="p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <select value={filterAccount} onChange={(e) => setFilterAccount(e.target.value)} className="input-field !w-auto text-sm">
-            <option value="all">Semua akun</option>
+            <option value="all">{t("common.allAccounts")}</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -116,53 +119,53 @@ export default function TransactionsPage() {
             ))}
           </select>
           <select value={filterType} onChange={(e) => setFilterType(e.target.value as any)} className="input-field !w-auto text-sm">
-            <option value="all">Semua jenis</option>
-            <option value="income">Pemasukan</option>
-            <option value="expense">Pengeluaran</option>
-            <option value="transfer">Transfer</option>
+            <option value="all">{t("common.allTypes")}</option>
+            <option value="income">{t("tx.income")}</option>
+            <option value="expense">{t("tx.expense")}</option>
+            <option value="transfer">{t("tx.transfer")}</option>
           </select>
           <button onClick={openCreate} className="btn-primary ml-auto">
-            <Plus className="h-4 w-4" /> Tambah
+            <Plus className="h-4 w-4" /> {t("tx.add")}
           </button>
         </div>
 
         {accounts.length === 0 ? (
-          <EmptyState title="Tambahkan akun dulu" description="Anda perlu setidaknya satu akun sebelum mencatat transaksi." />
+          <EmptyState title={t("tx.needAccountsTitle")} description={t("tx.needAccountsDesc")} />
         ) : filtered.length === 0 ? (
-          <EmptyState title="Belum ada transaksi" description="Catat pemasukan atau pengeluaran pertama Anda." />
+          <EmptyState title={t("tx.emptyTitle")} description={t("tx.emptyDesc")} />
         ) : (
           <div className="space-y-5">
             {grouped.map(([date, txs]) => (
               <div key={date}>
-                <p className="label-caption mb-2">{formatDate(date, { weekday: "long" })}</p>
+                <p className="label-caption mb-2">{formatDate(date, { weekday: "long" }, locale)}</p>
                 <div className="panel divide-y divide-line">
-                  {txs.map((t) => {
-                    const cat = categories.find((c) => c.id === t.category_id);
-                    const account = accounts.find((a) => a.id === t.account_id);
-                    const transferAccount = accounts.find((a) => a.id === t.transfer_account_id);
-                    const Icon = t.type === "income" ? ArrowUpCircle : t.type === "expense" ? ArrowDownCircle : ArrowLeftRight;
-                    const iconColor = t.type === "income" ? "text-signal-green" : t.type === "expense" ? "text-signal-red" : "text-brass";
+                  {txs.map((tx) => {
+                    const cat = categories.find((c) => c.id === tx.category_id);
+                    const account = accounts.find((a) => a.id === tx.account_id);
+                    const transferAccount = accounts.find((a) => a.id === tx.transfer_account_id);
+                    const Icon = tx.type === "income" ? ArrowUpCircle : tx.type === "expense" ? ArrowDownCircle : ArrowLeftRight;
+                    const iconColor = tx.type === "income" ? "text-signal-green" : tx.type === "expense" ? "text-signal-red" : "text-brass";
                     return (
-                      <div key={t.id} className="group flex items-center gap-3 px-4 py-3">
+                      <div key={tx.id} className="group flex items-center gap-3 px-4 py-3">
                         <Icon className={cn("h-5 w-5 shrink-0", iconColor)} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm text-paper">
-                            {t.type === "transfer" ? `Transfer ke ${transferAccount?.name || "-"}` : cat?.name || "Tanpa kategori"}
+                            {tx.type === "transfer" ? `${t("tx.transferTo")} ${transferAccount?.name || "-"}` : cat?.name || t("common.noCategory")}
                           </p>
                           <p className="truncate text-xs text-ink50">
                             {account?.name}
-                            {t.note ? ` · ${t.note}` : ""}
+                            {tx.note ? ` · ${tx.note}` : ""}
                           </p>
                         </div>
                         <p className={cn("tabular text-sm font-semibold", iconColor)}>
-                          {t.type === "income" ? "+" : t.type === "expense" ? "-" : ""}
-                          {formatCurrency(t.amount, currency)}
+                          {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}
+                          {formatCurrency(tx.amount, currency)}
                         </p>
                         <div className="hidden gap-1 group-hover:flex">
-                          <button onClick={() => openEdit(t)} className="btn-ghost !p-1.5">
+                          <button onClick={() => openEdit(tx)} className="btn-ghost !p-1.5">
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
-                          <button onClick={() => handleDelete(t)} className="btn-ghost !p-1.5 hover:!text-signal-red">
+                          <button onClick={() => handleDelete(tx)} className="btn-ghost !p-1.5 hover:!text-signal-red">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -176,7 +179,7 @@ export default function TransactionsPage() {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Ubah transaksi" : "Tambah transaksi"}>
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? t("tx.edit") : t("tx.addModal")}>
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-3 gap-2">
             {(["expense", "income", "transfer"] as TransactionType[]).map((tp) => (
@@ -189,13 +192,13 @@ export default function TransactionsPage() {
                   form.type === tp ? "border-brass bg-brass/10 text-brass" : "border-line text-ink50 hover:text-paper"
                 )}
               >
-                {tp === "expense" ? "Pengeluaran" : tp === "income" ? "Pemasukan" : "Transfer"}
+                {tp === "expense" ? t("tx.expense") : tp === "income" ? t("tx.income") : t("tx.transfer")}
               </button>
             ))}
           </div>
 
           <div>
-            <label className="label-caption mb-1.5 block">Jumlah</label>
+            <label className="label-caption mb-1.5 block">{t("common.amount")}</label>
             <input
               type="number"
               required
@@ -208,7 +211,7 @@ export default function TransactionsPage() {
           </div>
 
           <div>
-            <label className="label-caption mb-1.5 block">{form.type === "transfer" ? "Dari akun" : "Akun"}</label>
+            <label className="label-caption mb-1.5 block">{form.type === "transfer" ? t("tx.fromAccount") : t("common.account")}</label>
             <select
               required
               value={form.account_id}
@@ -225,14 +228,14 @@ export default function TransactionsPage() {
 
           {form.type === "transfer" ? (
             <div>
-              <label className="label-caption mb-1.5 block">Ke akun</label>
+              <label className="label-caption mb-1.5 block">{t("tx.toAccount")}</label>
               <select
                 required
                 value={form.transfer_account_id}
                 onChange={(e) => setForm({ ...form, transfer_account_id: e.target.value })}
                 className="input-field"
               >
-                <option value="">Pilih akun tujuan</option>
+                <option value="">{t("tx.chooseAccount")}</option>
                 {accounts.filter((a) => a.id !== form.account_id).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
@@ -242,13 +245,13 @@ export default function TransactionsPage() {
             </div>
           ) : (
             <div>
-              <label className="label-caption mb-1.5 block">Kategori</label>
+              <label className="label-caption mb-1.5 block">{t("common.category")}</label>
               <select
                 value={form.category_id}
                 onChange={(e) => setForm({ ...form, category_id: e.target.value })}
                 className="input-field"
               >
-                <option value="">Tanpa kategori</option>
+                <option value="">{t("common.noCategory")}</option>
                 {relevantCategories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -259,7 +262,7 @@ export default function TransactionsPage() {
           )}
 
           <div>
-            <label className="label-caption mb-1.5 block">Tanggal</label>
+            <label className="label-caption mb-1.5 block">{t("common.date")}</label>
             <input
               type="date"
               required
@@ -270,7 +273,7 @@ export default function TransactionsPage() {
           </div>
 
           <div>
-            <label className="label-caption mb-1.5 block">Catatan (opsional)</label>
+            <label className="label-caption mb-1.5 block">{t("common.noteOptional")}</label>
             <input
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -280,7 +283,7 @@ export default function TransactionsPage() {
           </div>
 
           <button type="submit" disabled={saving} className="btn-primary w-full">
-            {saving ? "Menyimpan..." : editing ? "Simpan perubahan" : "Tambah transaksi"}
+            {saving ? t("common.saving") : editing ? t("common.save") : t("tx.addModal")}
           </button>
         </form>
       </Modal>

@@ -6,13 +6,16 @@ import { useAppData } from "@/lib/data-provider";
 import { createClient } from "@/lib/supabase/client";
 import Modal from "@/components/Modal";
 import { EmptyState, ProgressBar } from "@/components/ui";
-import { formatCurrency, monthLabel, percentage, cn } from "@/lib/utils";
+import { formatCurrency, monthLabel, percentage, cn, localeFor } from "@/lib/utils";
 import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import type { Budget } from "@/types";
+import { useLanguage } from "@/lib/i18n";
 
 export default function BudgetPage() {
   const { budgets, categories, transactions, profile, currentMonth, setCurrentMonth, refreshAll } = useAppData();
   const supabase = createClient();
+  const { t, lang } = useLanguage();
+  const locale = localeFor(lang);
   const currency = profile?.currency || "IDR";
 
   const [open, setOpen] = useState(false);
@@ -82,7 +85,7 @@ export default function BudgetPage() {
   }
 
   async function handleDelete(b: Budget) {
-    if (!confirm("Hapus budget kategori ini?")) return;
+    if (!confirm(t("budget.deleteConfirm"))) return;
     await supabase.from("budgets").delete().eq("id", b.id);
     refreshAll();
   }
@@ -93,27 +96,27 @@ export default function BudgetPage() {
 
   return (
     <div>
-      <TopBar title="Budget" subtitle="Rencanakan pengeluaran per kategori tiap bulan" />
+      <TopBar title={t("budget.title")} subtitle={t("budget.subtitle")} />
       <div className="p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button onClick={() => shiftMonth(-1)} className="btn-ghost !p-2">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <p className="w-40 text-center font-display text-base text-paper">{monthLabel(currentMonth)}</p>
+            <p className="w-40 text-center font-display text-base text-paper">{monthLabel(currentMonth, locale)}</p>
             <button onClick={() => shiftMonth(1)} className="btn-ghost !p-2">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           <button onClick={openCreate} className="btn-primary">
-            <Plus className="h-4 w-4" /> Atur budget
+            <Plus className="h-4 w-4" /> {t("budget.set")}
           </button>
         </div>
 
         {monthBudgets.length > 0 && (
           <div className="panel mb-5 p-5">
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="text-ink50">Total budget bulan ini</span>
+              <span className="text-ink50">{t("budget.totalThisMonth")}</span>
               <span className="tabular text-paper">
                 {formatCurrency(totalSpent, currency)} / {formatCurrency(totalBudget, currency)}
               </span>
@@ -124,11 +127,11 @@ export default function BudgetPage() {
 
         {rows.length === 0 ? (
           <EmptyState
-            title="Belum ada budget"
-            description="Tetapkan batas pengeluaran per kategori agar keuangan Anda tetap terkendali."
+            title={t("budget.emptyTitle")}
+            description={t("budget.emptyDesc")}
             action={
               <button onClick={openCreate} className="btn-primary">
-                <Plus className="h-4 w-4" /> Atur budget pertama
+                <Plus className="h-4 w-4" /> {t("budget.addFirst")}
               </button>
             }
           />
@@ -154,7 +157,7 @@ export default function BudgetPage() {
                   <span className={cn("tabular text-lg font-semibold", pct >= 100 ? "text-signal-red" : "text-paper")}>
                     {formatCurrency(spent, currency)}
                   </span>
-                  <span className="tabular text-xs text-ink50">dari {formatCurrency(budget.amount, currency)}</span>
+                  <span className="tabular text-xs text-ink50">/ {formatCurrency(budget.amount, currency)}</span>
                 </div>
                 <ProgressBar percent={pct} tone={pct >= 100 ? "red" : pct >= 80 ? "brass" : "green"} />
               </div>
@@ -163,10 +166,10 @@ export default function BudgetPage() {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Ubah budget" : "Atur budget"}>
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? t("budget.edit") : t("budget.set")}>
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="label-caption mb-1.5 block">Kategori</label>
+            <label className="label-caption mb-1.5 block">{t("budget.category")}</label>
             <select
               required
               disabled={!!editing}
@@ -182,7 +185,9 @@ export default function BudgetPage() {
             </select>
           </div>
           <div>
-            <label className="label-caption mb-1.5 block">Jumlah budget ({monthLabel(currentMonth)})</label>
+            <label className="label-caption mb-1.5 block">
+              {t("budget.amountFor")} ({monthLabel(currentMonth, locale)})
+            </label>
             <input
               type="number"
               required
@@ -194,7 +199,7 @@ export default function BudgetPage() {
             />
           </div>
           <button type="submit" disabled={saving} className="btn-primary w-full">
-            {saving ? "Menyimpan..." : "Simpan budget"}
+            {saving ? t("common.saving") : t("common.save")}
           </button>
         </form>
       </Modal>

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import OfflineBanner from "@/components/OfflineBanner";
+import { LanguageProvider } from "@/lib/i18n";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -51,8 +53,11 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
-        {children}
-        <ServiceWorkerRegister />
+        <LanguageProvider>
+          <OfflineBanner />
+          {children}
+          <ServiceWorkerRegister />
+        </LanguageProvider>
       </body>
     </html>
   );

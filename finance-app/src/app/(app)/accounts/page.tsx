@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui";
 import { formatCurrency, cn } from "@/lib/utils";
 import { Plus, Landmark, Wallet, Smartphone, CreditCard, MoreHorizontal, Pencil, Archive } from "lucide-react";
 import type { Account, AccountType } from "@/types";
+import { useLanguage } from "@/lib/i18n";
 
 const TYPE_ICON: Record<AccountType, typeof Landmark> = {
   bank: Landmark,
@@ -18,20 +19,21 @@ const TYPE_ICON: Record<AccountType, typeof Landmark> = {
   other: Wallet,
 };
 
-const TYPE_LABEL: Record<AccountType, string> = {
-  bank: "Bank",
-  cash: "Tunai",
-  ewallet: "E-Wallet",
-  credit: "Kartu Kredit",
-  other: "Lainnya",
-};
-
 const COLORS = ["#C08A3E", "#4E9A6B", "#B5533C", "#6C8EBF", "#8E6CBF", "#BF6C9E"];
 
 export default function AccountsPage() {
   const { accounts, profile, accountBalance, refreshAll } = useAppData();
   const supabase = createClient();
+  const { t } = useLanguage();
   const currency = profile?.currency || "IDR";
+
+  const TYPE_LABEL: Record<AccountType, string> = {
+    bank: t("accounts.type.bank"),
+    cash: t("accounts.type.cash"),
+    ewallet: t("accounts.type.ewallet"),
+    credit: t("accounts.type.credit"),
+    other: t("accounts.type.other"),
+  };
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
@@ -75,28 +77,28 @@ export default function AccountsPage() {
 
   async function handleArchive(a: Account) {
     setMenuFor(null);
-    if (!confirm(`Arsipkan akun "${a.name}"? Riwayat transaksi tetap tersimpan.`)) return;
+    if (!confirm(t("accounts.archiveConfirm"))) return;
     await supabase.from("accounts").update({ is_archived: true }).eq("id", a.id);
     refreshAll();
   }
 
   return (
     <div>
-      <TopBar title="Akun" subtitle="Kelola semua rekening, tunai, dan e-wallet Anda" />
+      <TopBar title={t("accounts.title")} subtitle={t("accounts.subtitle")} />
       <div className="p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex justify-end">
           <button onClick={openCreate} className="btn-primary">
-            <Plus className="h-4 w-4" /> Tambah akun
+            <Plus className="h-4 w-4" /> {t("accounts.add")}
           </button>
         </div>
 
         {accounts.length === 0 ? (
           <EmptyState
-            title="Belum ada akun"
-            description="Tambahkan rekening bank, dompet tunai, atau e-wallet untuk mulai mencatat arus kas."
+            title={t("accounts.emptyTitle")}
+            description={t("accounts.emptyDesc")}
             action={
               <button onClick={openCreate} className="btn-primary">
-                <Plus className="h-4 w-4" /> Tambah akun pertama
+                <Plus className="h-4 w-4" /> {t("accounts.addFirst")}
               </button>
             }
           />
@@ -130,13 +132,13 @@ export default function AccountsPage() {
                             onClick={() => openEdit(a)}
                             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-paper hover:bg-surface-hover"
                           >
-                            <Pencil className="h-3.5 w-3.5" /> Ubah
+                            <Pencil className="h-3.5 w-3.5" /> {t("common.edit")}
                           </button>
                           <button
                             onClick={() => handleArchive(a)}
                             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-signal-red hover:bg-surface-hover"
                           >
-                            <Archive className="h-3.5 w-3.5" /> Arsipkan
+                            <Archive className="h-3.5 w-3.5" /> {t("accounts.archive")}
                           </button>
                         </div>
                       )}
@@ -152,20 +154,20 @@ export default function AccountsPage() {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Ubah akun" : "Tambah akun"}>
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? t("accounts.edit") : t("accounts.add")}>
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="label-caption mb-1.5 block">Nama akun</label>
+            <label className="label-caption mb-1.5 block">{t("accounts.name")}</label>
             <input
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className="input-field"
-              placeholder="cth. BCA, Dompet, GoPay"
+              placeholder={t("accounts.namePlaceholder")}
             />
           </div>
           <div>
-            <label className="label-caption mb-1.5 block">Jenis</label>
+            <label className="label-caption mb-1.5 block">{t("accounts.type")}</label>
             <select
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value as AccountType })}
@@ -179,7 +181,7 @@ export default function AccountsPage() {
             </select>
           </div>
           <div>
-            <label className="label-caption mb-1.5 block">Saldo awal</label>
+            <label className="label-caption mb-1.5 block">{t("accounts.startingBalance")}</label>
             <input
               type="number"
               value={form.starting_balance}
@@ -188,7 +190,7 @@ export default function AccountsPage() {
             />
           </div>
           <div>
-            <label className="label-caption mb-2 block">Warna</label>
+            <label className="label-caption mb-2 block">{t("common.color")}</label>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button
@@ -202,7 +204,7 @@ export default function AccountsPage() {
             </div>
           </div>
           <button type="submit" disabled={saving} className="btn-primary w-full">
-            {saving ? "Menyimpan..." : editing ? "Simpan perubahan" : "Tambah akun"}
+            {saving ? t("common.saving") : editing ? t("common.save") : t("accounts.add")}
           </button>
         </form>
       </Modal>

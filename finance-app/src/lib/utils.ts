@@ -20,9 +20,9 @@ export function formatNumber(value: number) {
   return new Intl.NumberFormat("id-ID").format(value || 0);
 }
 
-export function formatDate(dateStr: string, opts: Intl.DateTimeFormatOptions = {}) {
+export function formatDate(dateStr: string, opts: Intl.DateTimeFormatOptions = {}, locale: string = "id-ID") {
   const d = new Date(dateStr);
-  return d.toLocaleDateString("id-ID", {
+  return d.toLocaleDateString(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -36,9 +36,13 @@ export function monthKey(date: Date = new Date()) {
   return `${y}-${m}-01`;
 }
 
-export function monthLabel(monthISO: string) {
+export function monthLabel(monthISO: string, locale: string = "id-ID") {
   const d = new Date(monthISO);
-  return d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+  return d.toLocaleDateString(locale, { month: "long", year: "numeric" });
+}
+
+export function localeFor(lang: "id" | "en") {
+  return lang === "en" ? "en-US" : "id-ID";
 }
 
 export function startOfMonth(date: Date = new Date()) {

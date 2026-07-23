@@ -1,5 +1,5 @@
-const CACHE_NAME = "ledger-cache-v1";
-const OFFLINE_URLS = ["/dashboard", "/login", "/manifest.json"];
+const CACHE_NAME = "duitgue-cache-v2";
+const OFFLINE_URLS = ["/dashboard", "/login", "/offline", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -35,6 +35,12 @@ self.addEventListener("fetch", (event) => {
         });
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("/dashboard")))
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          if (request.mode === "navigate") return caches.match("/offline");
+          return undefined;
+        })
+      )
   );
 });
