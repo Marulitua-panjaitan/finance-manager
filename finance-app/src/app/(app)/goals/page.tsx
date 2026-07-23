@@ -10,6 +10,7 @@ import { formatCurrency, formatDate, percentage, daysBetween, cn, localeFor } fr
 import { Plus, PlusCircle, Pencil, Archive, Target as TargetIcon } from "lucide-react";
 import type { SavingsGoal } from "@/types";
 import { useLanguage } from "@/lib/i18n";
+import AmountInput from "@/components/AmountInput";
 
 const COLORS = ["#4E9A6B", "#C08A3E", "#6C8EBF", "#8E6CBF", "#BF6C9E"];
 
@@ -181,14 +182,10 @@ export default function GoalsPage() {
           </div>
           <div>
             <label className="label-caption mb-1.5 block">{t("goals.targetAmount")}</label>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={1}
               value={form.target_amount}
-              onChange={(e) => setForm({ ...form, target_amount: e.target.value })}
-              className="input-field tabular"
-              placeholder="0"
+              onChange={(raw) => setForm({ ...form, target_amount: raw })}
             />
           </div>
           <div>
@@ -224,15 +221,11 @@ export default function GoalsPage() {
         <form onSubmit={handleContribute} className="space-y-4">
           <div>
             <label className="label-caption mb-1.5 block">{t("common.amount")}</label>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={1}
-              value={contribAmount}
-              onChange={(e) => setContribAmount(e.target.value)}
-              className="input-field tabular"
-              placeholder="0"
               autoFocus
+              value={contribAmount}
+              onChange={(raw) => setContribAmount(raw)}
             />
           </div>
           <button type="submit" disabled={contribSaving} className="btn-primary w-full">

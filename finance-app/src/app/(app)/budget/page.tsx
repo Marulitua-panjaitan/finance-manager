@@ -10,6 +10,7 @@ import { formatCurrency, monthLabel, percentage, cn, localeFor } from "@/lib/uti
 import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import type { Budget } from "@/types";
 import { useLanguage } from "@/lib/i18n";
+import AmountInput from "@/components/AmountInput";
 
 export default function BudgetPage() {
   const { budgets, categories, transactions, profile, currentMonth, setCurrentMonth, refreshAll } = useAppData();
@@ -188,14 +189,10 @@ export default function BudgetPage() {
             <label className="label-caption mb-1.5 block">
               {t("budget.amountFor")} ({monthLabel(currentMonth, locale)})
             </label>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={0}
               value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value })}
-              className="input-field tabular"
-              placeholder="0"
+              onChange={(raw) => setForm({ ...form, amount: raw })}
             />
           </div>
           <button type="submit" disabled={saving} className="btn-primary w-full">

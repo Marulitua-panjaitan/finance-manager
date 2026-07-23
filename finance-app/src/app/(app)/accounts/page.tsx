@@ -10,6 +10,7 @@ import { formatCurrency, cn } from "@/lib/utils";
 import { Plus, Landmark, Wallet, Smartphone, CreditCard, MoreHorizontal, Pencil, Archive } from "lucide-react";
 import type { Account, AccountType } from "@/types";
 import { useLanguage } from "@/lib/i18n";
+import AmountInput from "@/components/AmountInput";
 
 const TYPE_ICON: Record<AccountType, typeof Landmark> = {
   bank: Landmark,
@@ -182,11 +183,10 @@ export default function AccountsPage() {
           </div>
           <div>
             <label className="label-caption mb-1.5 block">{t("accounts.startingBalance")}</label>
-            <input
-              type="number"
+            <AmountInput
+              allowNegative
               value={form.starting_balance}
-              onChange={(e) => setForm({ ...form, starting_balance: e.target.value })}
-              className="input-field tabular"
+              onChange={(raw) => setForm({ ...form, starting_balance: raw })}
             />
           </div>
           <div>

@@ -10,6 +10,7 @@ import { formatCurrency, formatDate, cn, localeFor } from "@/lib/utils";
 import { Plus, Trash2, Pencil, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight } from "lucide-react";
 import type { Transaction, TransactionType } from "@/types";
 import { useLanguage } from "@/lib/i18n";
+import AmountInput from "@/components/AmountInput";
 
 export default function TransactionsPage() {
   const { transactions, accounts, categories, profile, refreshAll } = useAppData();
@@ -199,14 +200,10 @@ export default function TransactionsPage() {
 
           <div>
             <label className="label-caption mb-1.5 block">{t("common.amount")}</label>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={0}
               value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value })}
-              className="input-field tabular"
-              placeholder="0"
+              onChange={(raw) => setForm({ ...form, amount: raw })}
             />
           </div>
 
